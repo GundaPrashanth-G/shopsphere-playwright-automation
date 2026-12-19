@@ -1,11 +1,25 @@
 {
-  "name": "playwright",
+  "name": "shopsphere-playwright-automation",
   "version": "1.0.0",
-  "description": "",
+  "description": "End-to-End QA Automation Framework using Playwright and TypeScript",
   "main": "index.js",
-  "scripts": {},
-  "keywords": [],
-  "author": "",
+  "scripts": {
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "pulse:report": "node scripts/generate-pulse-report.js"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "qa-automation",
+    "end-to-end-testing",
+    "shopsphere"
+  ],
+  "author": "Prashanth Gunda",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
