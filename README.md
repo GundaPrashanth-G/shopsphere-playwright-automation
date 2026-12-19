@@ -65,7 +65,7 @@ WebKit is currently excluded from the configured regression suite.
 Clone the repository:
 
 ```bash
-git clone <https://github.com/GundaPrashanth-G/shopsphere-playwright-ts.git>
+git clone <https://github.com/GundaPrashanth-G/shopsphere-playwright-automation>
 ```
 
 Install dependencies:
