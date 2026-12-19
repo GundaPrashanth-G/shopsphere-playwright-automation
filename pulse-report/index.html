@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>ShopSphere Pulse Report</title>
+
+<style>
+:root {
+    --bg: #09090d;
+    --panel: #121219;
+    --panel2: #171720;
+    --border: #292936;
+    --purple: #a855f7;
+    --purple2: #7c3aed;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #eab308;
+    --text: #f4f4f5;
+    --muted: #9292a3;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, Segoe UI, Arial, sans-serif;
+}
+
+header {
+    height: 68px;
+    padding: 0 30px;
+    background: #050507;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -.7px;
+}
+
+.logo span {
+    color: var(--purple);
+}
+
+nav {
+    display: flex;
+    gap: 25px;
+    color: #b7b7c5;
+    font-size: 12px;
+}
+
+nav a {
+    color: inherit;
+    text-decoration: none;
+}
+
+nav a:hover {
+    color: var(--purple);
+}
+
+.run-date {
+    color: var(--muted);
+    font-size: 12px;
+    text-align: right;
+}
+
+main {
+    max-width: 1600px;
+    margin: auto;
+    padding: 24px;
+}
+
+.welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.welcome h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+}
+
+.welcome p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.pill {
+    background: #21152e;
+    color: #d8b4fe;
+    border: 1px solid #593080;
+    padding: 10px 15px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 18px;
+    min-width: 0;
+}
+
+.metric-label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.metric-value {
+    font-size: 29px;
+    font-weight: 750;
+    margin-top: 13px;
+}
+
+.green { color: var(--green); }
+.red { color: var(--red); }
+.yellow { color: var(--yellow); }
+.purple { color: var(--purple); }
+
+.metric-note {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.section-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 17px;
+}
+
+.chart {
+    width: 100%;
+    height: 270px;
+    display: block;
+}
+
+.trend-card {
+    min-height: 340px;
+}
+
+.failure-item {
+    background: #0b0b10;
+    border: 1px solid #28232e;
+    border-left: 3px solid var(--red);
+    padding: 14px;
+    margin-bottom: 10px;
+    border-radius: 7px;
+}
+
+.failure-item strong {
+    display: block;
+    color: #fca5a5;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.failure-item p {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.analytics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.donut-layout {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 20px;
+    min-height: 230px;
+}
+
+.donut {
+    width: 165px;
+    height: 165px;
+    border-radius: 50%;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.donut::after {
+    content: "";
+    position: absolute;
+    inset: 28px;
+    background: var(--panel);
+    border-radius: 50%;
+}
+
+.donut-center {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.donut-center small {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: normal;
+}
+
+.legend {
+    display: grid;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.legend span {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.bar-row {
+    margin: 16px 0;
+}
+
+.bar-heading {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.bar-track {
+    background: #292936;
+    height: 9px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #7c3aed, #c084fc);
+    border-radius: 10px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+th {
+    color: var(--muted);
+    font-weight: 500;
+    text-align: left;
+    background: #0b0b10;
+}
+
+th, td {
+    padding: 13px 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+tbody tr:hover {
+    background: #1b1723;
+}
+
+.status {
+    border-radius: 20px;
+    padding: 5px 9px;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.status.passed {
+    background: #123321;
+    color: #86efac;
+}
+
+.status.failed {
+    background: #3b171b;
+    color: #fca5a5;
+}
+
+.status.skipped {
+    background: #3b3012;
+    color: #fde68a;
+}
+
+.toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+input, select, button {
+    background: #0a0a10;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 9px 11px;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:hover {
+    border-color: var(--purple);
+    color: #d8b4fe;
+}
+
+.heatmap {
+    display: grid;
+    grid-template-columns: repeat(15, minmax(12px, 1fr));
+    gap: 7px;
+    margin-top: 18px;
+}
+
+.heat {
+    height: 23px;
+    background: #272331;
+    border-radius: 4px;
+    border: 1px solid #383044;
+}
+
+.heat.level1 { background: #49316c; }
+.heat.level2 { background: #7541a5; }
+.heat.level3 { background: #a855f7; }
+.heat.level4 { background: #c084fc; }
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    padding: 30px;
+}
+
+@media(max-width: 1100px) {
+    .metrics {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media(max-width: 750px) {
+    header { padding: 15px; }
+    nav { display: none; }
+    main { padding: 12px; }
+    .grid, .analytics { grid-template-columns: 1fr; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .donut-layout { flex-direction: column; }
+    .welcome { align-items: flex-start; gap: 12px; flex-direction: column; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">◈ Shop<span>Sphere</span></div>
+
+    <nav>
+        <a href="#dashboard">DASHBOARD</a>
+        <a href="#trends">EXECUTION TRENDS</a>
+        <a href="#analytics">ANALYTICS</a>
+        <a href="#modules">MODULES</a>
+        <a href="#tests">TEST RESULTS</a>
+    </nav>
+
+    <div class="run-date">
+        PLAYWRIGHT AUTOMATION<br>
+        12/20/2026, 1:00:41 AM
+    </div>
+</header>
+
+<main id="dashboard">
+
+    <div class="welcome">
+        <div>
+            <h2>Welcome to ShopSphere QA Dashboard</h2>
+            <p>Test execution intelligence and automation performance</p>
+        </div>
+
+        <div class="pill">● Latest Execution</div>
+    </div>
+
+    <section class="metrics">
+
+        <div class="card">
+            <div class="metric-label">TOTAL TESTS</div>
+            <div class="metric-value">166</div>
+            <div class="metric-note">Executed test cases</div>
+        </div>
+
+        <div class="card">
+            <div class="metric-label">PASSED</div>
+            <div class="metric-value green">166</div>
+            <div class="metric-note">Successful tests</div>
+        </div>
+
+        <div class="card">
+            <div class="metric-label">FAILED</div>
+            <div class="metric-value red">0</div>
+            <div class="metric-note">Tests requiring attention</div>
+        </div>
+
+        <div class="card">
+            <div class="metric-label">SKIPPED</div>
+            <div class="metric-value yellow">0</div>
+            <div class="metric-note">Not executed</div>
+        </div>
+
+        <div class="card">
+            <div class="metric-label">PASS RATE</div>
+            <div class="metric-value purple">100%</div>
+            <div class="metric-note">Execution success rate</div>
+        </div>
+
+        <div class="card">
+            <div class="metric-label">RUN DURATION</div>
+            <div class="metric-value">17.7m</div>
+            <div class="metric-note">Average 6.31s per test</div>
+        </div>
+
+    </section>
+
+    <section class="grid" id="trends">
+
+        <div class="card trend-card">
+            <div class="section-title">TEST EXECUTION TREND</div>
+            <canvas id="trendChart" class="chart"></canvas>
+            <p class="metric-note">
+                Historical runs saved by this report generator.
+            </p>
+        </div>
+
+        <div class="card">
+            <div class="section-title">FAILURE ANALYSIS</div>
+            <div id="failureList"></div>
+        </div>
+
+    </section>
+
+    <section class="analytics" id="analytics">
+
+        <div class="card">
+            <div class="section-title">OVERALL TEST DISTRIBUTION</div>
+
+            <div class="donut-layout">
+                <div class="donut" id="donut">
+                    <div class="donut-center">
+                        100%
+                        <small>Passed</small>
+                    </div>
+                </div>
+
+                <div class="legend">
+                    <span><i class="dot" style="background:#22c55e"></i>
+                        Passed: 166</span>
+                    <span><i class="dot" style="background:#ef4444"></i>
+                        Failed: 0</span>
+                    <span><i class="dot" style="background:#eab308"></i>
+                        Skipped: 0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">BROWSER DISTRIBUTION</div>
+            <div id="browserBars"></div>
+        </div>
+
+    </section>
+
+    <section class="grid" id="modules">
+
+        <div class="card">
+            <div class="section-title">MODULE-WISE PERFORMANCE</div>
+            <div id="moduleBars"></div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">EXECUTION INFORMATION</div>
+
+            <table>
+                <tbody>
+                    <tr><td>Framework</td><td>Playwright</td></tr>
+                    <tr><td>Language</td><td>TypeScript / JavaScript</td></tr>
+                    <tr><td>Operating System</td><td>win32</td></tr>
+                    <tr><td>Architecture</td><td>x64</td></tr>
+                    <tr><td>Node.js</td><td>v26.13.1</td></tr>
+                    <tr><td>CPU Cores</td><td>8</td></tr>
+                    <tr><td>Retry Count</td><td>0</td></tr>
+                    <tr><td>History Records</td><td>2</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <section class="card" style="margin-bottom:15px">
+        <div class="section-title">EXECUTION HISTORY ACTIVITY</div>
+        <p class="metric-note">
+            Each square represents one saved report generation.
+            Purple intensity indicates the pass rate.
+        </p>
+        <div class="heatmap" id="heatmap"></div>
+    </section>
+
+    <section class="card" id="tests">
+
+        <div class="section-title">DETAILED TEST EXECUTION RESULTS</div>
+
+        <div class="toolbar">
+            <input id="search" placeholder="Search test cases...">
+
+            <select id="statusFilter">
+                <option value="all">All statuses</option>
+                <option value="passed">Passed</option>
+                <option value="failed">Failed</option>
+                <option value="skipped">Skipped</option>
+            </select>
+
+            <select id="browserFilter">
+                <option value="all">All browsers</option>
+            </select>
+        </div>
+
+        <div style="overflow-x:auto">
+            <table>
+                <thead>
+                    <tr>
+                        <th>TEST CASE</th>
+                        <th>MODULE</th>
+                        <th>BROWSER</th>
+                        <th>STATUS</th>
+                        <th>DURATION</th>
+                        <th>RETRIES</th>
+                    </tr>
+                </thead>
+                <tbody id="testTable"></tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<footer>
+    ShopSphere QA Automation · Playwright Pulse Report
+</footer>
+
+<script>
+const data = {"history":[{"date":"2026-12-19T18:55:34.278Z","total":83,"passed":83,"failed":0,"skipped":0,"passRate":100,"duration":613559.3670000001},{"date":"2026-12-19T19:30:41.763Z","total":166,"passed":166,"failed":0,"skipped":0,"passRate":100,"duration":1061383.55}],"browserSummary":{"chromium":{"total":83,"passed":83,"failed":0,"skipped":0},"firefox":{"total":83,"passed":83,"failed":0,"skipped":0}},"moduleSummary":{"cart.spec.ts":{"total":6,"passed":6,"failed":0,"skipped":0},"categoriesBrands.spec.ts":{"total":12,"passed":12,"failed":0,"skipped":0},"checkout.spec.ts":{"total":8,"passed":8,"failed":0,"skipped":0},"contact.spec.ts":{"total":8,"passed":8,"failed":0,"skipped":0},"subscription.spec.ts":{"total":10,"passed":10,"failed":0,"skipped":0},"completeShoppingJourney.spec.ts":{"total":2,"passed":2,"failed":0,"skipped":0},"shoppingJourneyValidation.spec.ts":{"total":10,"passed":10,"failed":0,"skipped":0},"example.spec.ts":{"total":4,"passed":4,"failed":0,"skipped":0},"invoiceDownload.spec.ts":{"total":6,"passed":6,"failed":0,"skipped":0},"login.spec.ts":{"total":24,"passed":24,"failed":0,"skipped":0},"productReview.spec.ts":{"total":8,"passed":8,"failed":0,"skipped":0},"products.spec.ts":{"total":20,"passed":20,"failed":0,"skipped":0},"recommendedItems.spec.ts":{"total":8,"passed":8,"failed":0,"skipped":0},"registration.spec.ts":{"total":32,"passed":32,"failed":0,"skipped":0},"scrollNavigation.spec.ts":{"total":6,"passed":6,"failed":0,"skipped":0},"webkit-check.spec.ts":{"total":2,"passed":2,"failed":0,"skipped":0}},"tests":[{"title":"TC_CART_012 - Add products to cart","file":"cart/cart.spec.ts","browser":"chromium","status":"passed","duration":9076,"retries":0,"error":""},{"title":"TC_CART_012 - Add products to cart","file":"cart/cart.spec.ts","browser":"firefox","status":"passed","duration":9489,"retries":0,"error":""},{"title":"TC_CART_013 - Verify product quantity in cart","file":"cart/cart.spec.ts","browser":"chromium","status":"passed","duration":11734,"retries":0,"error":""},{"title":"TC_CART_013 - Verify product quantity in cart","file":"cart/cart.spec.ts","browser":"firefox","status":"passed","duration":7436,"retries":0,"error":""},{"title":"TC_CART_017 - Remove products from cart","file":"cart/cart.spec.ts","browser":"chromium","status":"passed","duration":7626,"retries":0,"error":""},{"title":"TC_CART_017 - Remove products from cart","file":"cart/cart.spec.ts","browser":"firefox","status":"passed","duration":7433,"retries":0,"error":""},{"title":"TC_CATEGORY_001 - Verify categories are visible","file":"categories-brands/categoriesBrands.spec.ts","browser":"chromium","status":"passed","duration":5961,"retries":0,"error":""},{"title":"TC_CATEGORY_001 - Verify categories are visible","file":"categories-brands/categoriesBrands.spec.ts","browser":"firefox","status":"passed","duration":3884,"retries":0,"error":""},{"title":"TC_CATEGORY_002 - Navigate to Women Dress category","file":"categories-brands/categoriesBrands.spec.ts","browser":"chromium","status":"passed","duration":8291,"retries":0,"error":""},{"title":"TC_CATEGORY_002 - Navigate to Women Dress category","file":"categories-brands/categoriesBrands.spec.ts","browser":"firefox","status":"passed","duration":5075,"retries":0,"error":""},{"title":"TC_CATEGORY_003 - Navigate to Men Jeans category","file":"categories-brands/categoriesBrands.spec.ts","browser":"chromium","status":"passed","duration":8808,"retries":0,"error":""},{"title":"TC_CATEGORY_003 - Navigate to Men Jeans category","file":"categories-brands/categoriesBrands.spec.ts","browser":"firefox","status":"passed","duration":5006,"retries":0,"error":""},{"title":"TC_BRAND_001 - Verify brands sidebar is visible","file":"categories-brands/categoriesBrands.spec.ts","browser":"chromium","status":"passed","duration":7761,"retries":0,"error":""},{"title":"TC_BRAND_001 - Verify brands sidebar is visible","file":"categories-brands/categoriesBrands.spec.ts","browser":"firefox","status":"passed","duration":3736,"retries":0,"error":""},{"title":"TC_BRAND_002 - Navigate to Polo brand products","file":"categories-brands/categoriesBrands.spec.ts","browser":"chromium","status":"passed","duration":10348,"retries":0,"error":""},{"title":"TC_BRAND_002 - Navigate to Polo brand products","file":"categories-brands/categoriesBrands.spec.ts","browser":"firefox","status":"passed","duration":4818,"retries":0,"error":""},{"title":"TC_BRAND_003 - Navigate to H&M brand products","file":"categories-brands/categoriesBrands.spec.ts","browser":"chromium","status":"passed","duration":8284,"retries":0,"error":""},{"title":"TC_BRAND_003 - Navigate to H&M brand products","file":"categories-brands/categoriesBrands.spec.ts","browser":"firefox","status":"passed","duration":4939,"retries":0,"error":""},{"title":"TC_CHECKOUT_001 - Verify checkout page loads successfully","file":"checkout/checkout.spec.ts","browser":"chromium","status":"passed","duration":10463,"retries":0,"error":""},{"title":"TC_CHECKOUT_001 - Verify checkout page loads successfully","file":"checkout/checkout.spec.ts","browser":"firefox","status":"passed","duration":12969,"retries":0,"error":""},{"title":"TC_CHECKOUT_002 - Verify delivery and billing address details","file":"checkout/checkout.spec.ts","browser":"chromium","status":"passed","duration":10405,"retries":0,"error":""},{"title":"TC_CHECKOUT_002 - Verify delivery and billing address details","file":"checkout/checkout.spec.ts","browser":"firefox","status":"passed","duration":9677,"retries":0,"error":""},{"title":"TC_CHECKOUT_003 - Verify order summary and payment page","file":"checkout/checkout.spec.ts","browser":"chromium","status":"passed","duration":10014,"retries":0,"error":""},{"title":"TC_CHECKOUT_003 - Verify order summary and payment page","file":"checkout/checkout.spec.ts","browser":"firefox","status":"passed","duration":12049,"retries":0,"error":""},{"title":"TC_CHECKOUT_004 - Place an order with valid payment details","file":"checkout/checkout.spec.ts","browser":"chromium","status":"passed","duration":11522,"retries":0,"error":""},{"title":"TC_CHECKOUT_004 - Place an order with valid payment details","file":"checkout/checkout.spec.ts","browser":"firefox","status":"passed","duration":13486,"retries":0,"error":""},{"title":"Verify Contact Us page loads successfully","file":"contact/contact.spec.ts","browser":"chromium","status":"passed","duration":3216,"retries":0,"error":""},{"title":"Verify Contact Us page loads successfully","file":"contact/contact.spec.ts","browser":"firefox","status":"passed","duration":2393,"retries":0,"error":""},{"title":"Submit contact form with valid details","file":"contact/contact.spec.ts","browser":"chromium","status":"passed","duration":3346,"retries":0,"error":""},{"title":"Submit contact form with valid details","file":"contact/contact.spec.ts","browser":"firefox","status":"passed","duration":3496,"retries":0,"error":""},{"title":"Verify mandatory field validation","file":"contact/contact.spec.ts","browser":"chromium","status":"passed","duration":3239,"retries":0,"error":""},{"title":"Verify mandatory field validation","file":"contact/contact.spec.ts","browser":"firefox","status":"passed","duration":3478,"retries":0,"error":""},{"title":"Verify file upload functionality","file":"contact/contact.spec.ts","browser":"chromium","status":"passed","duration":2924,"retries":0,"error":""},{"title":"Verify file upload functionality","file":"contact/contact.spec.ts","browser":"firefox","status":"passed","duration":4587,"retries":0,"error":""},{"title":"TC_E2E_001 - Add product with valid quantity 1","file":"contact/subscription.spec.ts","browser":"chromium","status":"passed","duration":7681,"retries":0,"error":""},{"title":"TC_E2E_001 - Add product with valid quantity 1","file":"contact/subscription.spec.ts","browser":"firefox","status":"passed","duration":5843,"retries":0,"error":""},{"title":"TC_E2E_002 - Verify zero product quantity","file":"contact/subscription.spec.ts","browser":"chromium","status":"passed","duration":4548,"retries":0,"error":""},{"title":"TC_E2E_002 - Verify zero product quantity","file":"contact/subscription.spec.ts","browser":"firefox","status":"passed","duration":4494,"retries":0,"error":""},{"title":"TC_E2E_003 - Verify negative product quantity","file":"contact/subscription.spec.ts","browser":"chromium","status":"passed","duration":4847,"retries":0,"error":""},{"title":"TC_E2E_003 - Verify negative product quantity","file":"contact/subscription.spec.ts","browser":"firefox","status":"passed","duration":5519,"retries":0,"error":""},{"title":"TC_E2E_004 - Verify product quantity 100","file":"contact/subscription.spec.ts","browser":"chromium","status":"passed","duration":4895,"retries":0,"error":""},{"title":"TC_E2E_004 - Verify product quantity 100","file":"contact/subscription.spec.ts","browser":"firefox","status":"passed","duration":4455,"retries":0,"error":""},{"title":"TC_E2E_005 - Verify product quantity 200","file":"contact/subscription.spec.ts","browser":"chromium","status":"passed","duration":5546,"retries":0,"error":""},{"title":"TC_E2E_005 - Verify product quantity 200","file":"contact/subscription.spec.ts","browser":"firefox","status":"passed","duration":5430,"retries":0,"error":""},{"title":"TC_E2E_001 - Complete customer shopping journey","file":"e2e/completeShoppingJourney.spec.ts","browser":"chromium","status":"passed","duration":23988,"retries":0,"error":""},{"title":"TC_E2E_001 - Complete customer shopping journey","file":"e2e/completeShoppingJourney.spec.ts","browser":"firefox","status":"passed","duration":32152,"retries":0,"error":""},{"title":"TC_E2E_001 - Verify successful product addition","file":"e2e/shoppingJourneyValidation.spec.ts","browser":"chromium","status":"passed","duration":4712,"retries":0,"error":""},{"title":"TC_E2E_001 - Verify successful product addition","file":"e2e/shoppingJourneyValidation.spec.ts","browser":"firefox","status":"passed","duration":7889,"retries":0,"error":""},{"title":"TC_E2E_002 - Verify zero quantity validation","file":"e2e/shoppingJourneyValidation.spec.ts","browser":"chromium","status":"passed","duration":6920,"retries":0,"error":""},{"title":"TC_E2E_002 - Verify zero quantity validation","file":"e2e/shoppingJourneyValidation.spec.ts","browser":"firefox","status":"passed","duration":4263,"retries":0,"error":""},{"title":"TC_E2E_003 - Verify negative quantity validation","file":"e2e/shoppingJourneyValidation.spec.ts","browser":"chromium","status":"passed","duration":7842,"retries":0,"error":""},{"title":"TC_E2E_003 - Verify negative quantity validation","file":"e2e/shoppingJourneyValidation.spec.ts","browser":"firefox","status":"passed","duration":4666,"retries":0,"error":""},{"title":"TC_E2E_004 - Verify boundary quantity input of 100","file":"e2e/shoppingJourneyValidation.spec.ts","browser":"chromium","status":"passed","duration":4135,"retries":0,"error":""},{"title":"TC_E2E_004 - Verify boundary quantity input of 100","file":"e2e/shoppingJourneyValidation.spec.ts","browser":"firefox","status":"passed","duration":6065,"retries":0,"error":""},{"title":"TC_E2E_005 - Verify boundary quantity input of 200","file":"e2e/shoppingJourneyValidation.spec.ts","browser":"chromium","status":"passed","duration":6375,"retries":0,"error":""},{"title":"TC_E2E_005 - Verify boundary quantity input of 200","file":"e2e/shoppingJourneyValidation.spec.ts","browser":"firefox","status":"passed","duration":6186,"retries":0,"error":""},{"title":"has title","file":"example.spec.ts","browser":"chromium","status":"passed","duration":2114,"retries":0,"error":""},{"title":"has title","file":"example.spec.ts","browser":"firefox","status":"passed","duration":14116,"retries":0,"error":""},{"title":"get started link","file":"example.spec.ts","browser":"chromium","status":"passed","duration":14138,"retries":0,"error":""},{"title":"get started link","file":"example.spec.ts","browser":"firefox","status":"passed","duration":2759,"retries":0,"error":""},{"title":"TC_INVOICE_001 - Verify order confirmation after payment","file":"invoice-download/invoiceDownload.spec.ts","browser":"chromium","status":"passed","duration":11936,"retries":0,"error":""},{"title":"TC_INVOICE_001 - Verify order confirmation after payment","file":"invoice-download/invoiceDownload.spec.ts","browser":"firefox","status":"passed","duration":12987,"retries":0,"error":""},{"title":"TC_INVOICE_002 - Download invoice successfully","file":"invoice-download/invoiceDownload.spec.ts","browser":"chromium","status":"passed","duration":12601,"retries":0,"error":""},{"title":"TC_INVOICE_002 - Download invoice successfully","file":"invoice-download/invoiceDownload.spec.ts","browser":"firefox","status":"passed","duration":20821,"retries":0,"error":""},{"title":"TC_INVOICE_003 - Verify downloaded invoice filename","file":"invoice-download/invoiceDownload.spec.ts","browser":"chromium","status":"passed","duration":14996,"retries":0,"error":""},{"title":"TC_INVOICE_003 - Verify downloaded invoice filename","file":"invoice-download/invoiceDownload.spec.ts","browser":"firefox","status":"passed","duration":18384,"retries":0,"error":""},{"title":"TC_LOGIN_001 - Verify login page loads successfully","file":"login/login.spec.ts","browser":"chromium","status":"passed","duration":2788,"retries":0,"error":""},{"title":"TC_LOGIN_001 - Verify login page loads successfully","file":"login/login.spec.ts","browser":"firefox","status":"passed","duration":3775,"retries":0,"error":""},{"title":"TC_LOGIN_002 - Login with valid credentials","file":"login/login.spec.ts","browser":"chromium","status":"passed","duration":5289,"retries":0,"error":""},{"title":"TC_LOGIN_002 - Login with valid credentials","file":"login/login.spec.ts","browser":"firefox","status":"passed","duration":6257,"retries":0,"error":""},{"title":"TC_LOGIN_003 - Login with invalid email","file":"login/login.spec.ts","browser":"chromium","status":"passed","duration":3458,"retries":0,"error":""},{"title":"TC_LOGIN_003 - Login with invalid email","file":"login/login.spec.ts","browser":"firefox","status":"passed","duration":4803,"retries":0,"error":""},{"title":"TC_LOGIN_004 - Login with invalid password","file":"login/login.spec.ts","browser":"chromium","status":"passed","duration":2929,"retries":0,"error":""},{"title":"TC_LOGIN_004 - Login with invalid password","file":"login/login.spec.ts","browser":"firefox","status":"passed","duration":4471,"retries":0,"error":""},{"title":"TC_LOGIN_005 - Login with invalid email and password","file":"login/login.spec.ts","browser":"chromium","status":"passed","duration":3867,"retries":0,"error":""},{"title":"TC_LOGIN_005 - Login with invalid email and password","file":"login/login.spec.ts","browser":"firefox","status":"passed","duration":7760,"retries":0,"error":""},{"title":"TC_LOGIN_006 - Login with both fields empty","file":"login/login.spec.ts","browser":"chromium","status":"passed","duration":2902,"retries":0,"error":""},{"title":"TC_LOGIN_006 - Login with both fields empty","file":"login/login.spec.ts","browser":"firefox","status":"passed","duration":6500,"retries":0,"error":""},{"title":"TC_LOGIN_007 - Login with empty email","file":"login/login.spec.ts","browser":"chromium","status":"passed","duration":2742,"retries":0,"error":""},{"title":"TC_LOGIN_007 - Login with empty email","file":"login/login.spec.ts","browser":"firefox","status":"passed","duration":5487,"retries":0,"error":""},{"title":"TC_LOGIN_008 - Login with empty password","file":"login/login.spec.ts","browser":"chromium","status":"passed","duration":2627,"retries":0,"error":""},{"title":"TC_LOGIN_008 - Login with empty password","file":"login/login.spec.ts","browser":"firefox","status":"passed","duration":3892,"retries":0,"error":""},{"title":"TC_LOGIN_009 - Verify invalid email format validation","file":"login/login.spec.ts","browser":"chromium","status":"passed","duration":3355,"retries":0,"error":""},{"title":"TC_LOGIN_009 - Verify invalid email format validation","file":"login/login.spec.ts","browser":"firefox","status":"passed","duration":5353,"retries":0,"error":""},{"title":"TC_LOGIN_010 - Verify successful logout","file":"login/login.spec.ts","browser":"chromium","status":"passed","duration":6666,"retries":0,"error":""},{"title":"TC_LOGIN_010 - Verify successful logout","file":"login/login.spec.ts","browser":"firefox","status":"passed","duration":12403,"retries":0,"error":""},{"title":"TC_LOGIN_011 - Login again after logout","file":"login/login.spec.ts","browser":"chromium","status":"passed","duration":9479,"retries":0,"error":""},{"title":"TC_LOGIN_011 - Login again after logout","file":"login/login.spec.ts","browser":"firefox","status":"passed","duration":13148,"retries":0,"error":""},{"title":"TC_LOGIN_012 - Verify browser back navigation after logout","file":"login/login.spec.ts","browser":"chromium","status":"passed","duration":8589,"retries":0,"error":""},{"title":"TC_LOGIN_012 - Verify browser back navigation after logout","file":"login/login.spec.ts","browser":"firefox","status":"passed","duration":9585,"retries":0,"error":""},{"title":"TC_REVIEW_001 - Verify product details page opens","file":"product-reviews/productReview.spec.ts","browser":"chromium","status":"passed","duration":9182,"retries":0,"error":""},{"title":"TC_REVIEW_001 - Verify product details page opens","file":"product-reviews/productReview.spec.ts","browser":"firefox","status":"passed","duration":7734,"retries":0,"error":""},{"title":"TC_REVIEW_002 - Verify Write Your Review form is visible","file":"product-reviews/productReview.spec.ts","browser":"chromium","status":"passed","duration":8342,"retries":0,"error":""},{"title":"TC_REVIEW_002 - Verify Write Your Review form is visible","file":"product-reviews/productReview.spec.ts","browser":"firefox","status":"passed","duration":5938,"retries":0,"error":""},{"title":"TC_REVIEW_003 - Submit a valid product review","file":"product-reviews/productReview.spec.ts","browser":"chromium","status":"passed","duration":14923,"retries":0,"error":""},{"title":"TC_REVIEW_003 - Submit a valid product review","file":"product-reviews/productReview.spec.ts","browser":"firefox","status":"passed","duration":6019,"retries":0,"error":""},{"title":"TC_REVIEW_004 - Verify review form fields accept input","file":"product-reviews/productReview.spec.ts","browser":"chromium","status":"passed","duration":8229,"retries":0,"error":""},{"title":"TC_REVIEW_004 - Verify review form fields accept input","file":"product-reviews/productReview.spec.ts","browser":"firefox","status":"passed","duration":6028,"retries":0,"error":""},{"title":"TC_PROD_001 - Verify Products page loads successfully","file":"products/products.spec.ts","browser":"chromium","status":"passed","duration":5963,"retries":0,"error":""},{"title":"TC_PROD_001 - Verify Products page loads successfully","file":"products/products.spec.ts","browser":"firefox","status":"passed","duration":5704,"retries":0,"error":""},{"title":"TC_PROD_002 - Verify all products are displayed","file":"products/products.spec.ts","browser":"chromium","status":"passed","duration":3150,"retries":0,"error":""},{"title":"TC_PROD_002 - Verify all products are displayed","file":"products/products.spec.ts","browser":"firefox","status":"passed","duration":5453,"retries":0,"error":""},{"title":"TC_PROD_003 - Verify product details page","file":"products/products.spec.ts","browser":"chromium","status":"passed","duration":5818,"retries":0,"error":""},{"title":"TC_PROD_003 - Verify product details page","file":"products/products.spec.ts","browser":"firefox","status":"passed","duration":4444,"retries":0,"error":""},{"title":"TC_PROD_004 - Search for an existing product","file":"products/products.spec.ts","browser":"chromium","status":"passed","duration":4696,"retries":0,"error":""},{"title":"TC_PROD_004 - Search for an existing product","file":"products/products.spec.ts","browser":"firefox","status":"passed","duration":4377,"retries":0,"error":""},{"title":"TC_PROD_005 - Verify searched product results","file":"products/products.spec.ts","browser":"chromium","status":"passed","duration":3817,"retries":0,"error":""},{"title":"TC_PROD_005 - Verify searched product results","file":"products/products.spec.ts","browser":"firefox","status":"passed","duration":4624,"retries":0,"error":""},{"title":"TC_PROD_006 - Search for a nonexistent product","file":"products/products.spec.ts","browser":"chromium","status":"passed","duration":4670,"retries":0,"error":""},{"title":"TC_PROD_006 - Search for a nonexistent product","file":"products/products.spec.ts","browser":"firefox","status":"passed","duration":4432,"retries":0,"error":""},{"title":"TC_PROD_007 - Verify product name and category","file":"products/products.spec.ts","browser":"chromium","status":"passed","duration":7063,"retries":0,"error":""},{"title":"TC_PROD_007 - Verify product name and category","file":"products/products.spec.ts","browser":"firefox","status":"passed","duration":5176,"retries":0,"error":""},{"title":"TC_PROD_008 - Verify product price and availability","file":"products/products.spec.ts","browser":"chromium","status":"passed","duration":4697,"retries":0,"error":""},{"title":"TC_PROD_008 - Verify product price and availability","file":"products/products.spec.ts","browser":"firefox","status":"passed","duration":4792,"retries":0,"error":""},{"title":"TC_PROD_009 - Add a product to cart from Products page","file":"products/products.spec.ts","browser":"chromium","status":"passed","duration":5106,"retries":0,"error":""},{"title":"TC_PROD_009 - Add a product to cart from Products page","file":"products/products.spec.ts","browser":"firefox","status":"passed","duration":6363,"retries":0,"error":""},{"title":"TC_PROD_010 - Verify browser back navigation from product details","file":"products/products.spec.ts","browser":"chromium","status":"passed","duration":9163,"retries":0,"error":""},{"title":"TC_PROD_010 - Verify browser back navigation from product details","file":"products/products.spec.ts","browser":"firefox","status":"passed","duration":5805,"retries":0,"error":""},{"title":"TC_RECOMMENDED_001 - Verify Recommended Items section is visible","file":"recommended-items/recommendedItems.spec.ts","browser":"chromium","status":"passed","duration":2740,"retries":0,"error":""},{"title":"TC_RECOMMENDED_001 - Verify Recommended Items section is visible","file":"recommended-items/recommendedItems.spec.ts","browser":"firefox","status":"passed","duration":5643,"retries":0,"error":""},{"title":"TC_RECOMMENDED_002 - Verify recommended product is displayed","file":"recommended-items/recommendedItems.spec.ts","browser":"chromium","status":"passed","duration":4631,"retries":0,"error":""},{"title":"TC_RECOMMENDED_002 - Verify recommended product is displayed","file":"recommended-items/recommendedItems.spec.ts","browser":"firefox","status":"passed","duration":4059,"retries":0,"error":""},{"title":"TC_RECOMMENDED_003 - Add recommended product to cart","file":"recommended-items/recommendedItems.spec.ts","browser":"chromium","status":"passed","duration":4525,"retries":0,"error":""},{"title":"TC_RECOMMENDED_003 - Add recommended product to cart","file":"recommended-items/recommendedItems.spec.ts","browser":"firefox","status":"passed","duration":5052,"retries":0,"error":""},{"title":"TC_RECOMMENDED_004 - Verify recommended product appears in cart","file":"recommended-items/recommendedItems.spec.ts","browser":"chromium","status":"passed","duration":6059,"retries":0,"error":""},{"title":"TC_RECOMMENDED_004 - Verify recommended product appears in cart","file":"recommended-items/recommendedItems.spec.ts","browser":"firefox","status":"passed","duration":6283,"retries":0,"error":""},{"title":"TC_REG_001 - Verify user signup","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":3315,"retries":0,"error":""},{"title":"TC_REG_001 - Verify user signup","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":3431,"retries":0,"error":""},{"title":"TC_REG_002 - Verify signup with existing email","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":3337,"retries":0,"error":""},{"title":"TC_REG_002 - Verify signup with existing email","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":4000,"retries":0,"error":""},{"title":"TC_REG_003 - Verify signup with invalid email","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":2433,"retries":0,"error":""},{"title":"TC_REG_003 - Verify signup with invalid email","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":3230,"retries":0,"error":""},{"title":"TC_REG_004 - Verify signup with empty name and email","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":2677,"retries":0,"error":""},{"title":"TC_REG_004 - Verify signup with empty name and email","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":2968,"retries":0,"error":""},{"title":"TC_REG_005 - Verify signup with empty name","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":2111,"retries":0,"error":""},{"title":"TC_REG_005 - Verify signup with empty name","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":3508,"retries":0,"error":""},{"title":"TC_REG_006 - Verify signup with empty email","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":2704,"retries":0,"error":""},{"title":"TC_REG_006 - Verify signup with empty email","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":3741,"retries":0,"error":""},{"title":"TC_REG_007 - Verify signup with spaces-only name","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":3408,"retries":0,"error":""},{"title":"TC_REG_007 - Verify signup with spaces-only name","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":5897,"retries":0,"error":""},{"title":"TC_REG_008 - Verify signup with leading and trailing spaces","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":3278,"retries":0,"error":""},{"title":"TC_REG_008 - Verify signup with leading and trailing spaces","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":4204,"retries":0,"error":""},{"title":"TC_REG_009 - Verify signup with numbers in name","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":3490,"retries":0,"error":""},{"title":"TC_REG_009 - Verify signup with numbers in name","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":4785,"retries":0,"error":""},{"title":"TC_REG_010 - Verify signup with special characters in name","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":3274,"retries":0,"error":""},{"title":"TC_REG_010 - Verify signup with special characters in name","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":3643,"retries":0,"error":""},{"title":"TC_REG_011 - Verify signup with extremely long name","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":2864,"retries":0,"error":""},{"title":"TC_REG_011 - Verify signup with extremely long name","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":4230,"retries":0,"error":""},{"title":"TC_REG_012 - Verify signup with single-character name","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":3045,"retries":0,"error":""},{"title":"TC_REG_012 - Verify signup with single-character name","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":3917,"retries":0,"error":""},{"title":"TC_REG_013 - Verify signup with plus sign in email","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":3337,"retries":0,"error":""},{"title":"TC_REG_013 - Verify signup with plus sign in email","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":3696,"retries":0,"error":""},{"title":"TC_REG_014 - Verify signup with uppercase email","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":3663,"retries":0,"error":""},{"title":"TC_REG_014 - Verify signup with uppercase email","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":4429,"retries":0,"error":""},{"title":"TC_REG_015 - Verify signup with email containing subdomain","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":2704,"retries":0,"error":""},{"title":"TC_REG_015 - Verify signup with email containing subdomain","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":4084,"retries":0,"error":""},{"title":"TC_REG_016 - Verify complete user registration","file":"registration/registration.spec.ts","browser":"chromium","status":"passed","duration":7267,"retries":0,"error":""},{"title":"TC_REG_016 - Verify complete user registration","file":"registration/registration.spec.ts","browser":"firefox","status":"passed","duration":8761,"retries":0,"error":""},{"title":"TC_SCROLL_001 - Verify user can scroll down to footer","file":"scroll-navigation/scrollNavigation.spec.ts","browser":"chromium","status":"passed","duration":6242,"retries":0,"error":""},{"title":"TC_SCROLL_001 - Verify user can scroll down to footer","file":"scroll-navigation/scrollNavigation.spec.ts","browser":"firefox","status":"passed","duration":5051,"retries":0,"error":""},{"title":"TC_SCROLL_002 - Verify scroll up arrow functionality","file":"scroll-navigation/scrollNavigation.spec.ts","browser":"chromium","status":"passed","duration":4526,"retries":0,"error":""},{"title":"TC_SCROLL_002 - Verify scroll up arrow functionality","file":"scroll-navigation/scrollNavigation.spec.ts","browser":"firefox","status":"passed","duration":5502,"retries":0,"error":""},{"title":"TC_SCROLL_003 - Verify scroll up without using arrow button","file":"scroll-navigation/scrollNavigation.spec.ts","browser":"chromium","status":"passed","duration":6646,"retries":0,"error":""},{"title":"TC_SCROLL_003 - Verify scroll up without using arrow button","file":"scroll-navigation/scrollNavigation.spec.ts","browser":"firefox","status":"passed","duration":4638,"retries":0,"error":""},{"title":"WebKit browser launch check","file":"webkit-check.spec.ts","browser":"chromium","status":"passed","duration":1404,"retries":0,"error":""},{"title":"WebKit browser launch check","file":"webkit-check.spec.ts","browser":"firefox","status":"passed","duration":2369,"retries":0,"error":""}]};
+
+const colors = {
+    green: '#22c55e',
+    red: '#ef4444',
+    yellow: '#eab308',
+    purple: '#a855f7',
+    muted: '#9292a3',
+    grid: '#292936'
+};
+
+function drawTrend() {
+    const canvas = document.getElementById('trendChart');
+    const ctx = canvas.getContext('2d');
+
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const ratio = window.devicePixelRatio || 1;
+
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    ctx.scale(ratio, ratio);
+
+    const history = data.history;
+    const padding = 35;
+    const plotWidth = width - padding * 2;
+    const plotHeight = height - padding * 2;
+
+    ctx.clearRect(0, 0, width, height);
+
+    for (let value = 0; value <= 100; value += 20) {
+        const y = padding + plotHeight * (1 - value / 100);
+
+        ctx.strokeStyle = colors.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padding, y);
+        ctx.lineTo(width - padding, y);
+        ctx.stroke();
+
+        ctx.fillStyle = colors.muted;
+        ctx.font = '10px Arial';
+        ctx.fillText(value + '%', 3, y + 3);
+    }
+
+    if (!history.length) return;
+
+    const x = index => history.length === 1
+        ? width / 2
+        : padding + index * plotWidth / (history.length - 1);
+
+    function drawLine(key, color) {
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+
+        history.forEach((item, index) => {
+            const y = padding + plotHeight *
+                (1 - item[key] / 100);
+
+            if (index === 0) ctx.moveTo(x(index), y);
+            else ctx.lineTo(x(index), y);
+        });
+
+        ctx.stroke();
+
+        history.forEach((item, index) => {
+            const y = padding + plotHeight *
+                (1 - item[key] / 100);
+
+            ctx.beginPath();
+            ctx.arc(x(index), y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+        });
+    }
+
+    drawLine('passRate', colors.purple);
+
+    // Failure percentage is calculated from real execution counts.
+    const failures = history.map(item => ({
+        ...item,
+        failureRate: item.total
+            ? item.failed / item.total * 100
+            : 0
+    }));
+
+    const original = history;
+    const maxFailures = failures.map(item => item.failureRate);
+
+    ctx.beginPath();
+    ctx.strokeStyle = colors.red;
+    ctx.lineWidth = 1.5;
+
+    failures.forEach((item, index) => {
+        const y = padding + plotHeight *
+            (1 - item.failureRate / 100);
+
+        if (index === 0) ctx.moveTo(x(index), y);
+        else ctx.lineTo(x(index), y);
+    });
+
+    ctx.stroke();
+
+    history.forEach((item, index) => {
+        ctx.fillStyle = colors.muted;
+        ctx.font = '9px Arial';
+
+        const label = new Date(item.date).toLocaleDateString(
+            undefined,
+            { month: 'short', day: 'numeric' }
+        );
+
+        ctx.fillText(label, x(index) - 15, height - 8);
+    });
+}
+
+function renderBars(elementId, items, mode) {
+    const container = document.getElementById(elementId);
+    const entries = Object.entries(items);
+
+    if (!entries.length) {
+        container.innerHTML = '<p class="metric-note">No data available.</p>';
+        return;
+    }
+
+    container.innerHTML = entries.map(([name, item]) => {
+        const value = mode === 'browser'
+            ? item.passed
+            : item.passed;
+
+        const percentage = item.total
+            ? value / item.total * 100
+            : 0;
+
+        return `
+            <div class="bar-row">
+                <div class="bar-heading">
+                    <span>${escapeHTML(name)}</span>
+                    <span>${item.passed}/${item.total} passed</span>
+                </div>
+                <div class="bar-track">
+                    <div class="bar-fill"
+                        style="width:${percentage}%"></div>
+                </div>
+                <div class="metric-note">
+                    Failed: ${item.failed} · Skipped: ${item.skipped}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function escapeHTML(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[char]));
+}
+
+function renderFailures() {
+    const failures = data.tests.filter(t =>
+        ['failed', 'timedOut', 'interrupted'].includes(t.status)
+    );
+
+    const container = document.getElementById('failureList');
+
+    if (!failures.length) {
+        container.innerHTML =
+            '<p class="green">✓ No failed tests in this execution.</p>';
+        return;
+    }
+
+    container.innerHTML = failures.map(test => `
+        <div class="failure-item">
+            <strong>${escapeHTML(test.title)}</strong>
+            <p>${escapeHTML(test.browser)} · ${escapeHTML(test.file)}</p>
+            <p>${escapeHTML(test.error || 'No error message available')}</p>
+        </div>
+    `).join('');
+}
+
+function renderHeatmap() {
+    const container = document.getElementById('heatmap');
+
+    container.innerHTML = data.history.map(run => {
+        const level = run.passRate >= 90 ? 4 :
+            run.passRate >= 75 ? 3 :
+            run.passRate >= 50 ? 2 :
+            run.passRate > 0 ? 1 : 0;
+
+        return `
+            <div class="heat level${level}"
+                title="${new Date(run.date).toLocaleString()}:
+                ${run.passed}/${run.total} passed"></div>
+        `;
+    }).join('');
+}
+
+function renderTestTable() {
+    const search = document.getElementById('search')
+        .value.toLowerCase();
+
+    const status = document.getElementById('statusFilter').value;
+    const browser = document.getElementById('browserFilter').value;
+
+    const filtered = data.tests.filter(test => {
+        const matchesSearch =
+            test.title.toLowerCase().includes(search) ||
+            test.file.toLowerCase().includes(search);
+
+        const matchesStatus =
+            status === 'all' || test.status === status;
+
+        const matchesBrowser =
+            browser === 'all' || test.browser === browser;
+
+        return matchesSearch && matchesStatus && matchesBrowser;
+    });
+
+    document.getElementById('testTable').innerHTML =
+        filtered.map(test => {
+            const statusClass =
+                test.status === 'passed' ? 'passed' :
+                test.status === 'skipped' ? 'skipped' : 'failed';
+
+            return `
+                <tr>
+                    <td>${escapeHTML(test.title)}</td>
+                    <td>${escapeHTML(test.file)}</td>
+                    <td>${escapeHTML(test.browser)}</td>
+                    <td>
+                        <span class="status ${statusClass}">
+                            ${escapeHTML(test.status)}
+                        </span>
+                    </td>
+                    <td>${(test.duration / 1000).toFixed(2)}s</td>
+                    <td>${test.retries}</td>
+                </tr>
+            `;
+        }).join('');
+
+    if (!filtered.length) {
+        document.getElementById('testTable').innerHTML =
+            '<tr><td colspan="6">No matching test cases.</td></tr>';
+    }
+}
+
+function renderBrowserFilter() {
+    const select = document.getElementById('browserFilter');
+
+    Object.keys(data.browserSummary).forEach(browser => {
+        const option = document.createElement('option');
+        option.value = browser;
+        option.textContent = browser;
+        select.appendChild(option);
+    });
+}
+
+const passed = 166;
+const failed = 0;
+const skipped = 0;
+const total = 166;
+
+const passedAngle = total ? passed / total * 360 : 0;
+const failedAngle = total ? failed / total * 360 : 0;
+const skippedAngle = total ? skipped / total * 360 : 0;
+
+document.getElementById('donut').style.background =
+    `conic-gradient(
+        ${colors.green} 0deg ${passedAngle}deg,
+        ${colors.red} ${passedAngle}deg ${passedAngle + failedAngle}deg,
+        ${colors.yellow} ${passedAngle + failedAngle}deg 360deg
+    )`;
+
+renderBars('browserBars', data.browserSummary, 'browser');
+renderBars('moduleBars', data.moduleSummary, 'module');
+renderFailures();
+renderHeatmap();
+renderBrowserFilter();
+renderTestTable();
+drawTrend();
+
+document.getElementById('search')
+    .addEventListener('input', renderTestTable);
+
+document.getElementById('statusFilter')
+    .addEventListener('change', renderTestTable);
+
+document.getElementById('browserFilter')
+    .addEventListener('change', renderTestTable);
+
+window.addEventListener('resize', drawTrend);
+</script>
+
+</body>
+</html>
